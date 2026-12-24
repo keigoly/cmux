@@ -19,7 +19,7 @@ Fork this repository to your own account, set `custom-tab` as the default branch
 ## Notes
 
 - The built app is named `cmux DEV custom-tab`. It uses a separate name, settings, and socket from an installed cmux, so it can run side by side. However, both read configuration files in `~/.config/cmux/` and `~/.cmuxterm/`.
-- The built app is ad hoc signed and is not notarized by Apple. It does not update automatically.
+- The built app runs only on Macs with Apple silicon. It is ad hoc signed and is not notarized by Apple. It does not update automatically.
 - Like the official app, the built app sends anonymous usage data and crash reports to upstream by default. This can be turned off in settings ("Send anonymous telemetry").
 - Please do not report issues that occur in this fork to upstream.
 
@@ -50,7 +50,7 @@ Same as upstream. The app and CLI are licensed under GPL-3.0-or-later ([LICENSE]
 ### 注意点
 
 - 出来上がるアプリの名前は「cmux DEV custom-tab」です。インストール済みの cmux とは別の名前・設定・ソケットを使うため、並べて動かせます。ただし、`~/.config/cmux/` と `~/.cmuxterm/` にある設定ファイルは両方が読み込みます。
-- 出来上がるアプリの署名は ad hoc であり、Apple の公証 (notarization) は受けていません。また、自動では更新されません。
+- 出来上がるアプリは、Apple シリコンの Mac でだけ動きます。署名は ad hoc であり、Apple の公証 (notarization) は受けていません。また、自動では更新されません。
 - 公式のアプリと同じく、初期設定では匿名の利用状況とクラッシュの記録を本家へ送信します。設定の「Send anonymous telemetry」(日本語の画面では「匿名のテレメトリを送信」) でオフにできます。
 - このフォークで起きた問題は、本家へ報告しないでください。
 

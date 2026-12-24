@@ -1,4 +1,5 @@
 name: Fork build
+run-name: Fork build (${{ inputs.job }}, ${{ inputs.tag }})
 
 # Builds this fork on GitHub's free hosted Mac, started by hand.
 #
@@ -12,6 +13,11 @@ name: Fork build
 on:
   workflow_dispatch:
     inputs:
+      job:
+        description: Build the app, or run the tests of the right sidebar's tabs
+        type: choice
+        options: [app, tests]
+        default: app
       tag:
         description: Tag of the build (lowercase letters, digits and hyphens)
         type: string
@@ -21,16 +27,14 @@ on:
         type: choice
         options: [Release, Debug]
         default: Release
-      tests:
-        description: Also run the tests of the right sidebar's tabs
-        type: boolean
-        default: true
 
 permissions:
   contents: read
 
+# The app and the tests are separate runs. GitHub gives up on a job that gets no
+# Mac within 15 minutes, and a job can be retried only when its whole run ended.
 concurrency:
-  group: fork-build-${{ inputs.tag }}
+  group: fork-build-${{ inputs.job }}-${{ inputs.tag }}
   cancel-in-progress: true
 
 defaults:
@@ -39,10 +43,10 @@ defaults:
 
 jobs:
   app:
-    if: github.repository_owner != 'manaflow-ai'
+    if: github.repository_owner != 'manaflow-ai' && inputs.job == 'app'
     runs-on: macos-26
-    # 60 to 80 minutes when nothing is cached.
-    timeout-minutes: 180
+    # About an hour when nothing is cached. GitHub's own limit is six hours.
+    timeout-minutes: 330
     env:
       TAG: ${{ inputs.tag }}
       CMUX_DEV_BACKEND_MODE: local
@@ -105,9 +109,30 @@ jobs:
           hdiutil detach -quiet release
           echo "CMUX_TUI_CLIENT_LOCAL=$RUNNER_TEMP/official/cmux-tui" >> "$GITHUB_ENV"
 
+      # The project's Release configuration builds for Intel Macs as well, which
+      # compiles everything twice. The settings in this file win over all others,
+      # in the packages too.
+      - name: Build for Apple silicon only
+        timeout-minutes: 20
+        env:
+          CONFIGURATION: ${{ inputs.configuration }}
+        run: |
+          echo 'ARCHS = arm64' > "$RUNNER_TEMP/arm64.xcconfig"
+          export XCODE_XCCONFIG_FILE="$RUNNER_TEMP/arm64.xcconfig"
+          echo "XCODE_XCCONFIG_FILE=$XCODE_XCCONFIG_FILE" >> "$GITHUB_ENV"
+          xcodebuild -project cmux.xcodeproj -scheme cmux -configuration "$CONFIGURATION" \
+            -destination platform=macOS -derivedDataPath "$RUNNER_TEMP/build" \
+            -showBuildSettings > "$RUNNER_TEMP/settings.txt"
+          archs="$(sed -n 's/^ *ARCHS = //p' "$RUNNER_TEMP/settings.txt" | sort -u)"
+          echo "ARCHS = $archs"
+          test "$archs" = arm64
+
       - name: Build
         env:
           CONFIGURATION: ${{ inputs.configuration }}
+          # Like upstream's optimized builds (iroh-release-gate.yml): reload.sh's
+          # shortcut around the app's Swift module is for quick Debug rebuilds.
+          CMUX_RELOAD_APP_EMIT_MODULE: "1"
         run: |
           options=(--tag "$TAG" --derived-data "$RUNNER_TEMP/build"
             --swift-frontend-workaround --no-global-cli-links)
@@ -115,7 +140,10 @@ jobs:
           # reload.sh prints nothing until it ends; show how far it is.
           log="/tmp/cmux-reload-$TAG.log"
           while sleep 120; do
-            echo "$(wc -l < "$log") lines, $(grep -c '^SwiftCompile ' "$log") Swift files"
+            step="$(grep "(in target '" "$log" | tail -1 |
+              sed -E "s/^([A-Za-z]+( normal [a-z0-9_]+)?).*\(in target '([^']*)'.*/\1 \3/" || true)"
+            echo "$(date +%T) $(wc -l < "$log") lines, last step: $step"
+            ps -Ao pcpu,rss,etime,comm -r | sed -n 2,4p
           done &
           trap "kill $!" EXIT
           if ! ./scripts/reload.sh "${options[@]}" > "$RUNNER_TEMP/reload.txt" 2>&1; then
@@ -165,9 +193,9 @@ jobs:
           retention-days: 7
 
   tests:
-    if: github.repository_owner != 'manaflow-ai' && inputs.tests
+    if: github.repository_owner != 'manaflow-ai' && inputs.job == 'tests'
     runs-on: macos-26
-    timeout-minutes: 180
+    timeout-minutes: 330
     env:
       CMUX_SKIP_ZIG_BUILD: "1"
     steps:
