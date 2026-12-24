@@ -158,12 +158,13 @@ jobs:
 
       # reload.sh writes paths of this machine into the app and opens its socket to
       # every program. Without them the app finds its own files and guards the
-      # socket like an installed cmux.
+      # socket like an installed cmux. It also sets PORT, which the terminals would
+      # inherit and many development servers obey.
       - name: Make the app fit for another Mac
         run: |
           plist="$APP/Contents/Info.plist"
           for key in CMUXD_UNIX_PATH CMUXTERM_REPO_ROOT CMUX_BUNDLED_CLI_PATH \
-            CMUX_SHELL_INTEGRATION_DIR CMUX_REMOTE_DAEMON_ALLOW_LOCAL_BUILD; do
+            CMUX_SHELL_INTEGRATION_DIR CMUX_REMOTE_DAEMON_ALLOW_LOCAL_BUILD PORT; do
             plutil -remove "LSEnvironment.$key" "$plist"
           done
           plutil -replace LSEnvironment.CMUX_SOCKET_MODE -string cmuxOnly "$plist"

@@ -14,7 +14,7 @@ This repository ([keigoly/cmux](https://github.com/keigoly/cmux)) is an unoffici
 
 ## Building
 
-Fork this repository to your own account, set `custom-tab` as the default branch, and manually run "Fork build" in the Actions tab. The built app can be downloaded from Artifacts on that run's page.
+Fork this repository to your own account, set `custom-tab` as the default branch, and manually run "Fork build" in the Actions tab. The built app can be downloaded from Artifacts on that run's page. GitHub cancels a run that gets no free Mac within 15 minutes; if that happens, run it again.
 
 ## Notes
 
@@ -45,7 +45,7 @@ Same as upstream. The app and CLI are licensed under GPL-3.0-or-later ([LICENSE]
 
 ### ビルド方法
 
-このリポジトリを自分のアカウントへフォークし、`custom-tab` ブランチを既定のブランチにしたうえで、Actions の画面から「Fork build」を手動で開始してください。出来上がったアプリは、その実行画面の Artifacts から取得できます。
+このリポジトリを自分のアカウントへフォークし、`custom-tab` ブランチを既定のブランチにしたうえで、Actions の画面から「Fork build」を手動で開始してください。出来上がったアプリは、その実行画面の Artifacts から取得できます。空いている Mac がないと、GitHub は 15 分で実行を取り消します。その場合は、もう一度実行してください。
 
 ### 注意点
 
