@@ -89,15 +89,39 @@ final class RightSidebarTabCustomizationTests: XCTestCase {
 
     func testCustomSidebarTabIsNamedAfterItsSidebar() {
         XCTAssertEqual(
-            RightSidebarMode.customSidebarLabel(defaults: defaults),
+            RightSidebarMode.customSidebarLabel(name: nil),
             String(localized: "rightSidebar.mode.customSidebar", defaultValue: "Custom")
         )
+        XCTAssertEqual(RightSidebarMode.customSidebarLabel(name: "status-board"), "status-board")
+        XCTAssertEqual(
+            RightSidebarMode.customSidebarLabel(name: "a-sidebar-with-a-very-long-name"),
+            "a-sidebar-with-a-ve…"
+        )
 
-        enableCustomSidebar()
-        XCTAssertEqual(RightSidebarMode.customSidebarLabel(defaults: defaults), "status-board")
+        XCTAssertEqual(
+            RightSidebarModeBarItem(kind: .mode(.customSidebar), customSidebarName: "status-board").label,
+            "status-board"
+        )
+        XCTAssertEqual(
+            RightSidebarModeBarItem(kind: .mode(.files), customSidebarName: "status-board").label,
+            RightSidebarMode.files.label
+        )
+    }
 
-        defaults.set("a-sidebar-with-a-very-long-name", forKey: "rightSidebar.customSidebarName")
-        XCTAssertEqual(RightSidebarMode.customSidebarLabel(defaults: defaults), "a-sidebar-with-a-ve…")
+    func testEachWindowKeepsItsOwnCustomSidebar() {
+        let first = FileExplorerState(defaults: defaults)
+        let second = FileExplorerState(defaults: defaults)
+
+        first.selectCustomSidebar(name: "status-board")
+        XCTAssertEqual(second.customSidebarName, "status-board", "no pick of its own yet: it shows the last one")
+
+        second.selectCustomSidebar(name: "next-board")
+        XCTAssertEqual(first.customSidebarName, "status-board")
+        XCTAssertEqual(FileExplorerState.persistedCustomSidebarName(defaults: defaults), "next-board")
+
+        first.selectCustomSidebar(name: "status-board")
+        XCTAssertEqual(FileExplorerState.persistedCustomSidebarName(defaults: defaults), "status-board")
+        XCTAssertEqual(second.customSidebarName, "next-board")
     }
 
     func testCustomSidebarCanBeHiddenAndReordered() {

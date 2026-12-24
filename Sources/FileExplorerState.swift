@@ -67,8 +67,10 @@ final class FileExplorerState: ObservableObject {
         }
     }
 
+    /// The custom sidebar this window shows. A window that never picked one
+    /// shows the last pick of any window: its Custom tab appears with that pick.
     var customSidebarName: String? {
-        storedCustomSidebarName
+        storedCustomSidebarName ?? Self.persistedCustomSidebarName(defaults: defaults)
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -100,7 +102,10 @@ final class FileExplorerState: ObservableObject {
         let defaults = defaults ?? self.defaults
         let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return }
-        guard storedCustomSidebarName != name else { return }
+        // Another window may have picked a different one since; picking this
+        // window's sidebar again makes it the last pick.
+        guard storedCustomSidebarName != name
+            || Self.persistedCustomSidebarName(defaults: defaults) != name else { return }
         storedCustomSidebarName = name
         defaults.set(name, forKey: Self.customSidebarNameKey)
         RightSidebarTabPreferences.notifyChanged()

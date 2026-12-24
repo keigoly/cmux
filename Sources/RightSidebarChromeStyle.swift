@@ -321,6 +321,9 @@ struct RightSidebarModeBarItem: Identifiable, Equatable, Sendable {
     }
 
     let kind: Kind
+    /// The window's custom sidebar. The Custom tab is named after it, as each
+    /// window can show a different one.
+    let customSidebarName: String?
 
     var id: String {
         switch kind {
@@ -331,6 +334,8 @@ struct RightSidebarModeBarItem: Identifiable, Equatable, Sendable {
 
     var label: String {
         switch kind {
+        case .mode(.customSidebar):
+            return RightSidebarMode.customSidebarLabel(name: customSidebarName)
         case .mode(let mode):
             return mode.label
         }

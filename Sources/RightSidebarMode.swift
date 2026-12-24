@@ -18,15 +18,15 @@ enum RightSidebarMode: String, CaseIterable, Codable, Sendable {
         case .feed: return String(localized: "rightSidebar.mode.feed", defaultValue: "Feed")
         case .dock: return String(localized: "rightSidebar.mode.dock", defaultValue: "Dock")
         case .machines: return String(localized: "rightSidebar.mode.machines", defaultValue: "Cloud")
-        case .customSidebar: return Self.customSidebarLabel()
+        case .customSidebar: return Self.customSidebarLabel(name: FileExplorerState.persistedCustomSidebarName())
         }
     }
 
     /// The Custom tab carries the name of its sidebar, like the sidebar
     /// toggle's menu does. A long name is cut short because the right sidebar
     /// never gets narrower than the selected tab's full label.
-    static func customSidebarLabel(defaults: UserDefaults = .standard) -> String {
-        guard let name = FileExplorerState.persistedCustomSidebarName(defaults: defaults) else {
+    static func customSidebarLabel(name: String?) -> String {
+        guard let name else {
             return String(localized: "rightSidebar.mode.customSidebar", defaultValue: "Custom")
         }
         return name.count > 20 ? "\(name.prefix(19))…" : name

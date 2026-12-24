@@ -143,7 +143,11 @@ struct RightSidebarPanelView: View {
     }
 
     private var modeBarItems: [RightSidebarModeBarItem] {
-        availableModes.map { RightSidebarModeBarItem(kind: .mode($0)) }
+        availableModes.map { modeBarItem($0) }
+    }
+
+    private func modeBarItem(_ mode: RightSidebarMode) -> RightSidebarModeBarItem {
+        RightSidebarModeBarItem(kind: .mode(mode), customSidebarName: fileExplorerState.customSidebarName)
     }
 
     private func startShortcutHintMonitorsIfNeeded() {
@@ -305,7 +309,7 @@ struct RightSidebarPanelView: View {
                 get: { isShown },
                 set: { RightSidebarTabPreferences.setHidden(!$0, mode: mode) }
             )) {
-                Text(mode.label)
+                Text(modeBarItem(mode).label)
             }
             .disabled(isShown && visibleCount == 1)
         }
@@ -320,6 +324,7 @@ struct RightSidebarPanelView: View {
     /// in every mode and switching doesn't jump their layout.
     private func openAsPaneButton(mode: RightSidebarMode) -> some View {
         let canOpen = mode.canOpenAsPane && mode.isAvailable()
+        let label = modeBarItem(mode).label
         return Button {
             onOpenAsPane(mode)
         } label: {
@@ -342,13 +347,13 @@ struct RightSidebarPanelView: View {
                 ? String(localized: "rightSidebar.openAsPane.tooltip", defaultValue: "Open as pane")
                 : String.localizedStringWithFormat(
                     String(localized: "rightSidebar.openAsPane.unavailableTooltip", defaultValue: "%@ can’t open as a pane"),
-                    mode.label
+                    label
                 )
         )
         .accessibilityLabel(
             String.localizedStringWithFormat(
                 String(localized: "rightSidebar.openAsPane.accessibilityLabel", defaultValue: "Open %@ as Pane"),
-                mode.label
+                label
             )
         )
         .accessibilityIdentifier("RightSidebar.openAsPaneButton")
