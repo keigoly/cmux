@@ -243,6 +243,10 @@ struct RightSidebarPanelView: View {
                             selectionNamespace: modeBarSelectionNamespace
                         ) {
                             let mode = item.mode
+                            if mode == .customSidebar {
+                                showCustomSidebar()
+                                return
+                            }
                             if AppDelegate.shared?.focusRightSidebarInActiveMainWindow(
                                 mode: mode,
                                 focusFirstItem: true,
@@ -572,6 +576,20 @@ struct RightSidebarPanelView: View {
                 sessionIndexStore.reload()
             }
         }
+    }
+
+    /// A custom sidebar takes no keyboard input as a whole, so its tab only
+    /// shows the panel: typing stays in the workspace, and returns there when
+    /// another tab's field had the focus.
+    private func showCustomSidebar() {
+        guard let app = AppDelegate.shared,
+              app.applyRightSidebarRemoteCommand(.setMode(.customSidebar, focus: false)) == .ok else {
+            selectMode(.customSidebar)
+            return
+        }
+        app.restoreFocusedMainPanelFocusFromRightSidebar(
+            preferredWindow: NSApp.keyWindow ?? NSApp.mainWindow
+        )
     }
 
     private func refreshModeAvailabilityAndFocusIfNeeded() {
