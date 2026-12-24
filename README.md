@@ -1,5 +1,6 @@
 <h1 align="center">cmux</h1>
 <p align="center">A Ghostty-based macOS terminal with vertical tabs and notifications for AI coding agents</p>
+<p align="center"><b>Unofficial fork</b> of <a href="https://github.com/manaflow-ai/cmux">manaflow-ai/cmux</a>, modified since 2026-12-24. See <a href="FORK.md">FORK.md</a>.</p>
 
 <p align="center">
   <a href="https://github.com/manaflow-ai/cmux/releases/latest/download/cmux-macos.dmg">
