@@ -87,6 +87,19 @@ final class RightSidebarTabCustomizationTests: XCTestCase {
         )
     }
 
+    func testCustomSidebarTabIsNamedAfterItsSidebar() {
+        XCTAssertEqual(
+            RightSidebarMode.customSidebarLabel(defaults: defaults),
+            String(localized: "rightSidebar.mode.customSidebar", defaultValue: "Custom")
+        )
+
+        enableCustomSidebar()
+        XCTAssertEqual(RightSidebarMode.customSidebarLabel(defaults: defaults), "status-board")
+
+        defaults.set("a-sidebar-with-a-very-long-name", forKey: "rightSidebar.customSidebarName")
+        XCTAssertEqual(RightSidebarMode.customSidebarLabel(defaults: defaults), "a-sidebar-with-a-ve…")
+    }
+
     func testCustomSidebarCanBeHiddenAndReordered() {
         enableCustomSidebar()
 
