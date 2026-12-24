@@ -22,14 +22,24 @@ enum RightSidebarMode: String, CaseIterable, Codable, Sendable {
         }
     }
 
+    static let customSidebarLabelMaxWidth: CGFloat = 120
+
     /// The Custom tab carries the name of its sidebar, like the sidebar
     /// toggle's menu does. A long name is cut short because the right sidebar
-    /// never gets narrower than the selected tab's full label.
+    /// never gets narrower than the selected tab's full label. The cut goes by
+    /// width: a Japanese character is about twice as wide as a Latin letter.
     static func customSidebarLabel(name: String?) -> String {
         guard let name else {
             return String(localized: "rightSidebar.mode.customSidebar", defaultValue: "Custom")
         }
-        return name.count > 20 ? "\(name.prefix(19))…" : name
+        let font = NSFont.systemFont(ofSize: RightSidebarChromeControlStyle.labelSize)
+        func fits(_ text: String) -> Bool {
+            (text as NSString).size(withAttributes: [.font: font]).width <= customSidebarLabelMaxWidth
+        }
+        guard !fits(name) else { return name }
+        var start = name
+        while !start.isEmpty, !fits(start + "…") { start.removeLast() }
+        return start + "…"
     }
 
     var symbolName: String {

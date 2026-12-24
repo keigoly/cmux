@@ -1,3 +1,4 @@
+import AppKit
 import CmuxSidebar
 import CmuxSettings
 import Foundation
@@ -93,10 +94,6 @@ final class RightSidebarTabCustomizationTests: XCTestCase {
             String(localized: "rightSidebar.mode.customSidebar", defaultValue: "Custom")
         )
         XCTAssertEqual(RightSidebarMode.customSidebarLabel(name: "status-board"), "status-board")
-        XCTAssertEqual(
-            RightSidebarMode.customSidebarLabel(name: "a-sidebar-with-a-very-long-name"),
-            "a-sidebar-with-a-ve…"
-        )
 
         XCTAssertEqual(
             RightSidebarModeBarItem(kind: .mode(.customSidebar), customSidebarName: "status-board").label,
@@ -106,6 +103,19 @@ final class RightSidebarTabCustomizationTests: XCTestCase {
             RightSidebarModeBarItem(kind: .mode(.files), customSidebarName: "status-board").label,
             RightSidebarMode.files.label
         )
+    }
+
+    func testLongCustomSidebarNameIsCutToAWidth() {
+        let font = NSFont.systemFont(ofSize: RightSidebarChromeControlStyle.labelSize)
+        for name in ["a-sidebar-with-a-very-long-name", String(repeating: "サイドバー", count: 4)] {
+            let label = RightSidebarMode.customSidebarLabel(name: name)
+            XCTAssertEqual(label.last, "…")
+            XCTAssertTrue(name.hasPrefix(String(label.dropLast())))
+            XCTAssertLessThanOrEqual(
+                (label as NSString).size(withAttributes: [.font: font]).width,
+                RightSidebarMode.customSidebarLabelMaxWidth
+            )
+        }
     }
 
     func testEachWindowKeepsItsOwnCustomSidebar() {
