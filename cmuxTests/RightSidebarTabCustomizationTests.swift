@@ -134,6 +134,16 @@ final class RightSidebarTabCustomizationTests: XCTestCase {
         XCTAssertEqual(second.customSidebarName, "next-board")
     }
 
+    func testPickingACustomSidebarUpdatesShortcutsAndMovesNoWindow() {
+        let shortcuts = expectation(forNotification: KeyboardShortcutSettings.didChangeNotification, object: nil)
+        let tabPreferences = expectation(forNotification: RightSidebarTabPreferences.didChangeNotification, object: nil)
+        tabPreferences.isInverted = true
+
+        FileExplorerState(defaults: defaults).selectCustomSidebar(name: "status-board")
+
+        wait(for: [shortcuts, tabPreferences], timeout: 0.2)
+    }
+
     func testCustomSidebarCanBeHiddenAndReordered() {
         enableCustomSidebar()
 

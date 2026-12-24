@@ -108,7 +108,11 @@ final class FileExplorerState: ObservableObject {
             || Self.persistedCustomSidebarName(defaults: defaults) != name else { return }
         storedCustomSidebarName = name
         defaults.set(name, forKey: Self.customSidebarNameKey)
-        RightSidebarTabPreferences.notifyChanged()
+        // A pick can only add the Custom tab, which the tab row and the
+        // positional shortcuts follow through this notification. The one for
+        // tab preferences would also send a window showing a hidden tab to
+        // another tab and focus the right sidebar.
+        NotificationCenter.default.post(name: KeyboardShortcutSettings.didChangeNotification, object: nil)
     }
 
     /// The persisted right-sidebar custom-sidebar name, readable without an
