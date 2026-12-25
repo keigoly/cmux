@@ -82,8 +82,9 @@ jobs:
           ./scripts/download-prebuilt-ghosttykit.sh
 
       # The fork does not change these programs, so they come from the official
-      # release: cmux-tui, the ghostty helper, and the list of remote daemons that
-      # `cmux ssh` installs. After a sync with a newer release, update both values.
+      # release: cmux-tui with the checksums of its remote builds, the ghostty
+      # helper, and the list of remote daemons that `cmux ssh` installs. After a
+      # sync with a newer release, update both values.
       - name: Take the unchanged programs from the official release
         env:
           RELEASE: v0.65.2.2
@@ -104,6 +105,7 @@ jobs:
           hdiutil attach -quiet -nobrowse -readonly -mountpoint "$RUNNER_TEMP/release" release.dmg
           mkdir official
           cp release/cmux.app/Contents/Resources/bin/{cmux-tui,ghostty} official/
+          cp -R release/cmux.app/Contents/Resources/bin/cmux-tui-ssh official/
           plutil -extract CMUXRemoteDaemonManifestJSON raw -o official/remote-daemons.json \
             release/cmux.app/Contents/Info.plist
           hdiutil detach -quiet release
@@ -175,6 +177,9 @@ jobs:
             exit 1
           fi
           cp "$RUNNER_TEMP/official/ghostty" "$APP/Contents/Resources/bin/ghostty"
+          # reload.sh leaves this out, and cmux-tui then cannot check what it installs.
+          mkdir -p "$APP/Contents/Resources/bin/cmux-tui-ssh"
+          cp "$RUNNER_TEMP/official/cmux-tui-ssh/manifest.json" "$APP/Contents/Resources/bin/cmux-tui-ssh/"
           codesign --force --sign - --timestamp=none --generate-entitlement-der "$APP"
           codesign --verify --strict "$APP"
 
