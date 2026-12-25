@@ -50,7 +50,7 @@ enum RightSidebarMode: String, CaseIterable, Codable, Sendable {
         case .feed: return "dot.radiowaves.left.and.right"
         case .dock: return "dock.rectangle"
         case .machines: return "cloud"
-        case .customSidebar: return "sidebar.right"
+        case .customSidebar: return "list.bullet.rectangle"
         }
     }
 

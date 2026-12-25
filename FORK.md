@@ -8,7 +8,7 @@ This repository ([keigoly/cmux](https://github.com/keigoly/cmux)) is an unoffici
 ## Changes from upstream
 
 1. Added a custom sidebar button to the button row at the top of the right sidebar (Files, Find, Vault, etc.). In upstream `v0.65.2.2`, a custom sidebar can be opened with `cmux right-sidebar set custom <name>`, but because there is no button in that row, switching to another view leaves no button to return to it. This incorporates 4 commits from unmerged upstream pull request [#20845](https://github.com/manaflow-ai/cmux/pull/20845) by Austin Wang (@austinywang), preserving authorship.
-2. The button displays the selected sidebar's name instead of "Custom", with the `sidebar.right` icon instead of a magic wand. Long names are shortened.
+2. The button displays the selected sidebar's name instead of "Custom", with the `list.bullet.rectangle` icon instead of a magic wand. Long names are shortened.
 3. Clicking the button keeps text input focus in the terminal.
 4. Added `.github/workflows/fork-build.yml` to build this app on a GitHub-hosted Mac.
 
@@ -39,7 +39,7 @@ Same as upstream. The app and CLI are licensed under GPL-3.0-or-later ([LICENSE]
 ### 本家との違い
 
 1. 右サイドバーの上に並ぶボタン (Files、Find、Vault など) に、自作のサイドバー (custom sidebar) のボタンを追加しました。本家の `v0.65.2.2` でも `cmux right-sidebar set custom <name>` で自作のサイドバーを表示できますが、並びにボタンがないため、別の表示に切り替えるとボタンでは戻れません。この修正は、本家でまだ採用されていないプルリクエスト [#20845](https://github.com/manaflow-ai/cmux/pull/20845) の 4 つのコミットを、作者名を残したまま取り込んだものです (作者: Austin Wang さん / @austinywang)。
-2. そのボタンには「Custom」ではなく選択しているサイドバーの名前を表示します。長い名前は短く縮めます。絵は魔法の杖ではなく、右に列のある四角 (`sidebar.right`) です。
+2. そのボタンには「Custom」ではなく選択しているサイドバーの名前を表示します。長い名前は短く縮めます。絵は魔法の杖ではなく、箇条書きのある四角 (`list.bullet.rectangle`) です。
 3. そのボタンを押しても、文字の入力先はターミナルのまま変わりません。
 4. GitHub が用意している Mac でこのアプリをビルドする手順として、`.github/workflows/fork-build.yml` を追加しました。
 
