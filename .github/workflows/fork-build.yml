@@ -190,13 +190,31 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$APP" "cmux-$TAG.zip"
           shasum -a 256 "cmux-$TAG.zip" | tee SHA256SUMS
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - id: upload
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: cmux-${{ inputs.tag }}
           path: ${{ runner.temp }}/output/
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+
+      # The upload gives up at once when a name lookup fails, and that has cost an hour's build.
+      - name: Wait for the network
+        if: steps.upload.outcome == 'failure'
+        run: curl -sS -o /dev/null --retry 10 --retry-delay 30 --retry-all-errors https://results-receiver.actions.githubusercontent.com
+
+      - name: Upload again
+        if: steps.upload.outcome == 'failure'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cmux-${{ inputs.tag }}
+          path: ${{ runner.temp }}/output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
 
   tests:
     if: github.repository_owner != 'manaflow-ai' && inputs.job == 'tests'
